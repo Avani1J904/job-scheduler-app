@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Dispatch — Job Scheduler</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-mark">&#9670;</span>
+      <div class="brand-text">
+        <span class="brand-name">DISPATCH</span>
+        <span class="brand-sub">Priority Queue Job Scheduler &mdash; Min-Heap Implementation</span>
+      </div>
+    </div>
+    <div class="topbar-stats">
+      <div class="stat">
+        <span class="stat-value" id="stat-waiting">0</span>
+        <span class="stat-label">waiting</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="stat-processed">0</span>
+        <span class="stat-label">dispatched</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value" id="server-clock">--:--:--</span>
+        <span class="stat-label">local time</span>
+      </div>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden" role="status"></div>
+
+  <main class="board">
+
+    <section class="panel now-panel">
+      <h2 class="panel-title">Now dispatching</h2>
+      <div id="now-card" class="now-card empty">
+        <p class="now-empty-text">Queue is clear. No jobs waiting.</p>
+      </div>
+      <button id="btn-process" class="btn btn-primary" disabled>
+        Dispatch next job
+      </button>
+
+      <div class="new-ticket">
+        <h2 class="panel-title">New ticket</h2>
+        <form id="add-form" class="add-form">
+          <label class="field">
+            <span class="field-label">Job name</span>
+            <input type="text" id="job-name" placeholder="e.g. Rebuild search index" maxlength="80" required />
+          </label>
+          <label class="field">
+            <span class="field-label">Priority — <span id="priority-readout">5</span> / 10</span>
+            <input type="range" id="job-priority" min="1" max="10" value="5" step="1" />
+            <div class="range-scale"><span>low</span><span>urgent</span></div>
+          </label>
+          <button type="submit" class="btn btn-secondary">Add to queue</button>
+        </form>
+        <p id="form-error" class="form-error hidden"></p>
+      </div>
+    </section>
+
+    <section class="panel queue-panel">
+      <div class="queue-header">
+        <h2 class="panel-title">Waiting queue</h2>
+        <span class="queue-hint">sorted by priority — heap order</span>
+      </div>
+      <div id="queue-list" class="queue-list">
+        <p class="queue-empty">No jobs waiting yet. Add a ticket to get started.</p>
+      </div>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="queue-header">
+        <h2 class="panel-title">Recently dispatched</h2>
+      </div>
+      <div id="history-list" class="history-list">
+        <p class="queue-empty">Nothing dispatched yet.</p>
+      </div>
+    </section>
+
+    <section class="panel info-panel">
+      <h2 class="panel-title">How it works</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">Data structure</span>
+          <span class="info-value">Binary min-heap (Python <code>heapq</code>), priorities stored negated to behave as a max-heap</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Dispatch</span>
+          <span class="info-value">O(log n) &mdash; highest-priority job always surfaces at the top</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Priority update</span>
+          <span class="info-value">O(log n) via lazy deletion &mdash; stale entries are pushed aside instead of removed</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Persistence</span>
+          <span class="info-value">SQLite is the system of record; the heap is an in-memory index rebuilt on startup</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <span>Job Scheduler &mdash; Dispatch Board</span>
+    <span class="footer-sep">&middot;</span>
+    <span>Data Structures &amp; Algorithms Project</span>
+    <span class="footer-sep">&middot;</span>
+    <span>Flask &bull; SQLite &bull; Vanilla JS</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
